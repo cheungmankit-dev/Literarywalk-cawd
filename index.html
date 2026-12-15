@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>中西區文學散步：手機閱讀與自學平台</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F6F0',
+            ink: '#1F2937',
+            tealink: '#2C4A52',
+            'tealink-light': '#3B626D',
+            brick: '#A64B38',
+            gold: '#C49A45',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Songti TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #F9F6F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2ECE1;
+      --bg-note: #F4EFE6;
+      --border-color: #E5DDD0;
+      --text-primary: #1F2937;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent-teal: #2C4A52;
+      --accent-brick: #A64B38;
+      --accent-gold: #C49A45;
+    }
+
+    body.dark-mode {
+      --bg-main: #13191B;
+      --bg-card: #1C2528;
+      --bg-subtle: #243034;
+      --bg-note: #212D31;
+      --border-color: #304046;
+      --text-primary: #ECEAE4;
+      --text-secondary: #C6CFD2;
+      --text-muted: #93A2A7;
+      --accent-teal: #5FA2B0;
+      --accent-brick: #D9735B;
+      --accent-gold: #DFB55E;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Noto Sans TC', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    /* 文章排版 */
+    .article-body {
+      font-family: 'Noto Serif TC', 'Songti TC', serif;
+      line-height: 1.88;
+      letter-spacing: 0.02em;
+    }
+
+    .article-body p {
+      margin-bottom: 1.25em;
+      text-align: justify;
+    }
+
+    /* 註釋典雅側框 */
+    .inline-note {
+      display: block;
+      background-color: var(--bg-note);
+      border-left: 3px solid var(--accent-gold);
+      color: var(--text-secondary);
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.85em;
+      line-height: 1.65;
+      padding: 0.5rem 0.75rem;
+      margin: 0.6rem 0;
+      border-radius: 0.5rem;
+    }
+
+    /* 隱藏捲軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#2C4A52] selection:text-white">
+
+  <!-- 頂部固定標題列 -->
+  <header class="sticky top-0 z-40 theme-card border-b shadow-sm backdrop-blur-md bg-opacity-95">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#2C4A52] text-[#F9F6F0] flex items-center justify-center font-serif font-bold text-sm shrink-0 shadow-sm">
+          文
+        </div>
+        <div class="truncate">
+          <h1 class="font-serif font-bold text-sm sm:text-base leading-tight truncate">中西區文學散步</h1>
+          <p class="text-[11px] theme-text-muted leading-none mt-0.5 truncate">手機閱讀與自學平台</p>
+        </div>
+      </div>
+
+      <!-- 右上角快捷功能列 -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- 學生姓名設定 -->
+        <button id="btn-open-name" type="button" title="設定學生姓名"
+          class="px-2 py-1.5 rounded-xl theme-subtle border text-xs font-medium hover:opacity-85 active:scale-95 transition flex items-center gap-1 max-w-[105px] sm:max-w-[140px]">
+          <span>👤</span>
+          <span id="header-name-text" class="truncate">設定姓名</span>
+        </button>
+
+        <!-- 字體循環切換 -->
+        <button id="btn-font-cycle" type="button" aria-label="切換字體大小" title="切換字體大小"
+          class="px-2 py-1.5 rounded-xl theme-subtle border text-xs font-medium hover:opacity-85 active:scale-95 transition">
+          字:<span id="header-font-label">中</span>
+        </button>
+
+        <!-- 護眼夜間切換 -->
+        <button id="btn-theme-toggle" type="button" aria-label="切換日間或夜間護眼模式" title="切換護眼模式"
+          class="p-1.5 sm:p-2 rounded-xl theme-subtle border text-xs sm:text-sm hover:opacity-85 active:scale-95 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <!-- 重置個人進度 -->
+        <button id="btn-open-reset" type="button" aria-label="重置個人進度" title="重置個人進度"
+          class="px-2 py-1.5 rounded-xl theme-subtle border text-xs font-medium theme-text-secondary hover:text-[#A64B38] active:scale-95 transition">
+          重置
+        </button>
+      </div>
+    </div>
+
+    <!-- 閱讀進度條 (僅原文閱讀顯示) -->
+    <div id="reading-progress-wrap" class="w-full h-1 bg-black/5 dark:bg-white/10 overflow-hidden">
+      <div id="reading-progress-bar" class="h-full bg-[#C49A45] transition-all duration-150" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Toast 輕量提示 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#2C4A52] text-white text-xs font-medium shadow-lg transition-opacity">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- 主內容區 (max-w-3xl = 768px) -->
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 pb-safe">
+
+    <!-- ==================== 分頁一：📖 原文閱讀 ==================== -->
+    <section id="tab-read" class="space-y-4">
+      <!-- 三篇篇章切換標籤 -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="篇章選擇">
+        <button data-article="0" class="article-pill shrink-0 px-3.5 py-2 rounded-full text-sm font-medium border transition flex items-center gap-1.5">
+          <span>《中環街市流浪記》</span>
+          <span class="read-badge hidden text-xs">✓</span>
+        </button>
+        <button data-article="1" class="article-pill shrink-0 px-3.5 py-2 rounded-full text-sm font-medium border transition flex items-center gap-1.5">
+          <span>《卑利街印象》</span>
+          <span class="read-badge hidden text-xs">✓</span>
+        </button>
+        <button data-article="2" class="article-pill shrink-0 px-3.5 py-2 rounded-full text-sm font-medium border transition flex items-center gap-1.5">
+          <span>《記．舊城街市》</span>
+          <span class="read-badge hidden text-xs">✓</span>
+        </button>
+      </div>
+
+      <!-- 閱讀工具與三篇已讀進度列 -->
+      <div class="theme-card border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs theme-text-muted mr-1">字體</span>
+          <button data-font="sm" class="font-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">小</button>
+          <button data-font="md" class="font-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">中</button>
+          <button data-font="lg" class="font-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition">大</button>
+        </div>
+        <div class="flex items-center gap-3 text-xs theme-text-muted">
+          <span>已讀：<strong id="read-count-text" class="text-[#2C4A52] dark:text-[#5FA2B0]">0 / 3</strong> 篇</span>
+          <span>本篇進度：<strong id="reading-percent-text" class="text-[#A64B38] dark:text-[#D9735B]">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- 文章主卡片 -->
+      <article class="theme-card border rounded-2xl p-5 sm:p-7 shadow-sm">
+        <div class="border-b pb-4 mb-5" style="border-color: var(--border-color);">
+          <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#2C4A52]/10 text-[#2C4A52] dark:bg-[#5FA2B0]/20 dark:text-[#8CD1DF] mb-2" id="article-tag">
+            篇章一
+          </div>
+          <h2 id="article-title" class="font-serif text-2xl sm:text-3xl font-bold leading-snug"></h2>
+          <p id="article-meta" class="text-sm theme-text-muted mt-1.5"></p>
+        </div>
+
+        <div id="article-content" class="article-body"></div>
+
+        <!-- 文末操作列 -->
+        <div class="mt-8 pt-5 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3" style="border-color: var(--border-color);">
+          <button id="btn-mark-read" type="button"
+            class="px-4 py-3 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 active:scale-98">
+            <span id="mark-read-icon">○</span>
+            <span id="mark-read-text">標記已讀</span>
+          </button>
+
+          <button id="btn-next-action" type="button"
+            class="px-5 py-3 rounded-xl font-medium text-sm bg-[#2C4A52] text-white hover:bg-[#3B626D] transition flex items-center justify-center gap-1.5 shadow-sm active:scale-98">
+            <span id="next-action-text">閱讀下一篇 →</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 分頁二：✏️ 第一部分 基礎練習 (20題) ==================== -->
+    <section id="tab-part1" class="hidden space-y-4">
+      <!-- 頂部進度與得分卡 -->
+      <div class="theme-card border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-xs font-semibold tracking-wide text-[#2C4A52] dark:text-[#8CD1DF]">第一部分｜基礎內容理解</span>
+            <h2 class="font-serif text-lg font-bold">三篇篇章內容選擇題（20題）</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-xs theme-text-muted">目前答對</div>
+            <div class="text-lg font-bold text-[#2C4A52] dark:text-[#8CD1DF]"><span id="p1-score">0</span> <span class="text-xs font-normal theme-text-muted">/ 20</span></div>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full theme-subtle overflow-hidden">
+          <div id="p1-progress-bar" class="h-full bg-[#2C4A52] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between items-center mt-1.5 text-xs theme-text-muted">
+          <span>已完成 <strong id="p1-done-count">0</strong> / 20 題</span>
+          <span>答完 20 題即解鎖「進階挑戰」</span>
+        </div>
+      </div>
+
+      <!-- 完成第一部分小結橫幅 -->
+      <div id="p1-complete-banner" class="hidden rounded-2xl p-4 bg-[#2C4A52] text-white shadow-md space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🎉</div>
+          <div>
+            <h3 class="font-serif font-bold text-base">第二部分【進階挑戰】已解鎖！</h3>
+            <p class="text-xs text-white/90 mt-0.5 leading-relaxed">
+              你在第一部分答對 <span id="p1-banner-score" class="font-bold underline">0</span> / 20 題。繼續挑戰第二部分（10題），爭取更高總分登上 Top 5 龍虎榜！
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-go-part2" type="button"
+            class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-[#C49A45] text-[#1F2937] font-bold text-sm hover:opacity-95 active:scale-98 transition">
+            前往進階挑戰 (10題) →
+          </button>
+          <button id="btn-p1-go-rank" type="button"
+            class="py-2.5 px-3.5 rounded-xl bg-white/15 text-white font-medium text-sm hover:bg-white/25 active:scale-98 transition">
+            📊 查看排名榜
+          </button>
+        </div>
+      </div>
+
+      <!-- 題號快速導覽格 -->
+      <div class="theme-card border rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 gap-2 flex-wrap">
+          <span class="text-xs font-medium theme-text-secondary">題號導覽（點擊跳轉）</span>
+          <div class="flex items-center gap-2.5 text-[11px] theme-text-muted">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>答對</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#A64B38] inline-block"></i>答錯</span>
+            <button id="btn-p1-wrong-modal" type="button" class="underline text-[#A64B38] dark:text-[#E88A73] font-medium">只看錯題</button>
+          </div>
+        </div>
+        <div id="p1-nav-grid" class="grid grid-cols-10 gap-1.5"></div>
+      </div>
+
+      <!-- 單題作答卡片 -->
+      <div class="theme-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span id="p1-q-source" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#C49A45]/15 text-[#8A671F] dark:text-[#DFB55E]"></span>
+          <span id="p1-q-num" class="text-xs font-semibold theme-text-muted">第 1 / 20 題</span>
+        </div>
+        <h3 id="p1-q-text" class="font-serif text-lg font-bold leading-relaxed"></h3>
+        <div id="p1-options" class="space-y-2.5"></div>
+        <!-- 即時解析 -->
+        <div id="p1-explanation" class="hidden rounded-xl p-3.5 text-sm leading-relaxed border"></div>
+        <!-- 上一題 / 下一題 -->
+        <div class="pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border-color);">
+          <button id="p1-prev" type="button" class="px-4 py-2.5 rounded-xl theme-subtle border text-sm font-medium disabled:opacity-40 active:scale-95 transition">
+            ← 上一題
+          </button>
+          <button id="p1-next" type="button" class="px-5 py-2.5 rounded-xl bg-[#2C4A52] text-white text-sm font-medium disabled:opacity-40 active:scale-95 transition">
+            下一題 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁三：🏆 第二部分 進階挑戰 (10題) ==================== -->
+    <section id="tab-part2" class="hidden space-y-4">
+      <!-- 鎖定畫面 -->
+      <div id="p2-locked-view" class="theme-card border rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#A64B38]/10 text-[#A64B38] flex items-center justify-center text-3xl">
+          🔒
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="font-serif text-xl font-bold">第二部分進階挑戰尚未解鎖</h2>
+          <p class="text-sm theme-text-secondary max-w-md mx-auto leading-relaxed">
+            必須先完成第一部分全部 <strong>20 題</strong>基礎練習，方可解鎖進階鑑賞挑戰！
+          </p>
+        </div>
+        <div class="max-w-xs mx-auto space-y-1.5 pt-2">
+          <div class="w-full h-2.5 rounded-full theme-subtle overflow-hidden">
+            <div id="p2-lock-bar" class="h-full bg-[#C49A45] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+          <p class="text-xs theme-text-muted">第一部分尚餘 <strong id="p2-lock-remain" class="text-[#A64B38] dark:text-[#E88A73]">20</strong> 題未完成</p>
+        </div>
+        <button id="btn-back-to-p1" type="button"
+          class="mt-2 px-6 py-3 rounded-xl bg-[#2C4A52] text-white font-medium text-sm shadow-sm hover:bg-[#3B626D] active:scale-98 transition">
+          前往完成基礎練習 →
+        </button>
+      </div>
+
+      <!-- 解鎖後的進階挑戰介面 -->
+      <div id="p2-unlocked-view" class="hidden space-y-4">
+        <!-- 頂部進度卡 -->
+        <div class="theme-card border rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-xs font-semibold tracking-wide text-[#A64B38] dark:text-[#E88A73]">第二部分｜進階文學鑑賞</span>
+              <h2 class="font-serif text-lg font-bold">寫作手法・修辭・主題・感情</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-xs theme-text-muted">進階答對</div>
+              <div class="text-lg font-bold text-[#A64B38] dark:text-[#E88A73]"><span id="p2-score">0</span> <span class="text-xs font-normal theme-text-muted">/ 10</span></div>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full theme-subtle overflow-hidden">
+            <div id="p2-progress-bar" class="h-full bg-[#A64B38] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+          <div class="flex justify-between items-center mt-1.5 text-xs theme-text-muted">
+            <span>已完成 <strong id="p2-done-count">0</strong> / 10 題</span>
+            <span>完成全部 10 題即揭曉成績單與 Top 5 排名榜</span>
+          </div>
+        </div>
+
+        <!-- 完成全部30題快捷前往排名榜橫幅 -->
+        <div id="p2-done-banner" class="hidden rounded-2xl p-4 bg-[#A64B38] text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif font-bold text-base">🎊 太棒了！你已完成全部 30 題自學練習！</h3>
+            <p class="text-xs text-white/90 mt-0.5">立即查看你的完整自學成績單與全班 Top 5 龍虎榜。</p>
+          </div>
+          <button id="btn-p2-view-rank" type="button"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-[#F9F6F0] text-[#A64B38] font-bold text-sm hover:opacity-95 active:scale-98 transition">
+            📊 查看成績與排名榜 →
+          </button>
+        </div>
+
+        <!-- 題號導覽格 -->
+        <div class="theme-card border rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-medium theme-text-secondary">進階題號導覽</span>
+            <div class="flex items-center gap-2 text-[11px] theme-text-muted">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>答對</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#A64B38] inline-block"></i>答錯</span>
+            </div>
+          </div>
+          <div id="p2-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+        </div>
+
+        <!-- 進階單題作答卡片 -->
+        <div class="theme-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="p2-q-category" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#A64B38]/15 text-[#A64B38] dark:text-[#E88A73]"></span>
+              <span id="p2-q-source" class="px-2.5 py-1 rounded-lg text-xs font-medium theme-subtle theme-text-secondary"></span>
+            </div>
+            <span id="p2-q-num" class="text-xs font-semibold theme-text-muted">第 1 / 10 題</span>
+          </div>
+          <h3 id="p2-q-text" class="font-serif text-lg font-bold leading-relaxed"></h3>
+          <div id="p2-options" class="space-y-2.5"></div>
+          <!-- 教師詳解 -->
+          <div id="p2-explanation" class="hidden rounded-xl p-4 text-sm leading-relaxed border"></div>
+          <!-- 上一題 / 下一題 -->
+          <div class="pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border-color);">
+            <button id="p2-prev" type="button" class="px-4 py-2.5 rounded-xl theme-subtle border text-sm font-medium disabled:opacity-40 active:scale-95 transition">
+              ← 上一題
+            </button>
+            <button id="p2-next" type="button" class="px-5 py-2.5 rounded-xl bg-[#A64B38] text-white text-sm font-medium disabled:opacity-40 active:scale-95 transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁四：📊 成績單與排名榜 (Top 5) ==================== -->
+    <section id="tab-rank" class="hidden space-y-4">
+      <!-- 未完成第一部分時的鎖定提示 -->
+      <div id="rank-locked-view" class="theme-card border rounded-2xl p-6 sm:p-8 text-center shadow-sm space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center text-3xl">
+          🏆
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="font-serif text-xl font-bold">完成練習後揭曉 Top 5 排名榜！</h2>
+          <p class="text-sm theme-text-secondary max-w-md mx-auto leading-relaxed">
+            請先完成<strong>第一部分（20 題）</strong>基礎練習，即可解鎖成績排名榜，並繼續挑戰第二部分（10 題）爭奪全班前五名！
+          </p>
+        </div>
+        <div class="max-w-xs mx-auto space-y-1.5 pt-2">
+          <div class="w-full h-2.5 rounded-full theme-subtle overflow-hidden">
+            <div id="rank-lock-bar" class="h-full bg-[#2C4A52] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+          <p class="text-xs theme-text-muted">第一部分目前進度：<strong id="rank-lock-progress">0 / 20 題</strong></p>
+        </div>
+        <button id="btn-rank-go-p1" type="button"
+          class="mt-2 px-6 py-3 rounded-xl bg-[#2C4A52] text-white font-medium text-sm shadow-sm hover:bg-[#3B626D] active:scale-98 transition">
+          前往開始基礎練習 →
+        </button>
+      </div>
+
+      <!-- 解鎖後的完整成績單與 Top 5 排名榜 -->
+      <div id="rank-unlocked-view" class="hidden space-y-4">
+        <!-- 個人自學成績單 -->
+        <div class="theme-card border-2 border-[#C49A45] rounded-2xl p-5 shadow-md space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#C49A45]/20 text-[#8A671F] dark:text-[#DFB55E] text-xs font-bold">
+                🎓 個人自學成績單
+              </span>
+              <h2 id="report-rank-title" class="font-serif text-xl sm:text-2xl font-bold mt-1"></h2>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs theme-text-muted">準確率</div>
+              <div id="report-accuracy" class="text-xl font-bold text-[#2C4A52] dark:text-[#8CD1DF]">0%</div>
+            </div>
+          </div>
+
+          <p id="report-comment" class="text-xs sm:text-sm theme-text-secondary leading-relaxed"></p>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="theme-subtle rounded-xl p-3 border">
+              <div class="text-[11px] theme-text-muted">基礎練習</div>
+              <div class="text-lg font-bold text-[#2C4A52] dark:text-[#8CD1DF]"><span id="rep-p1">0</span><span class="text-xs font-normal">/20</span></div>
+            </div>
+            <div class="theme-subtle rounded-xl p-3 border">
+              <div class="text-[11px] theme-text-muted">進階挑戰</div>
+              <div class="text-lg font-bold text-[#A64B38] dark:text-[#E88A73]"><span id="rep-p2">0</span><span class="text-xs font-normal">/10</span></div>
+            </div>
+            <div class="bg-[#2C4A52] text-white rounded-xl p-3">
+              <div class="text-[11px] text-white/80">總答對題數</div>
+              <div class="text-lg font-bold"><span id="rep-total">0</span><span class="text-xs font-normal">/30</span></div>
+            </div>
+          </div>
+
+          <!-- 姓名登記與提交上榜區塊 -->
+          <div class="theme-subtle border rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">登記姓名並提交成績登上排名榜</span>
+              <span id="submit-status-badge" class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium"></span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="rank-name-input" type="text" maxlength="20" placeholder="請輸入班別及姓名（如：3A 陳小明）"
+                class="flex-1 px-3.5 py-2.5 rounded-xl theme-card border text-sm focus:outline-none focus:ring-2 focus:ring-[#2C4A52]" />
+              <button id="btn-submit-score" type="button"
+                class="px-5 py-2.5 rounded-xl bg-[#A64B38] text-white font-bold text-sm hover:opacity-95 active:scale-98 transition shrink-0">
+                提交成績上榜
+              </button>
+            </div>
+          </div>
+
+          <!-- 尚未做完第二部分時的鼓勵提示 -->
+          <div id="rank-encourage-p2" class="hidden rounded-xl p-3 bg-[#C49A45]/15 border border-[#C49A45]/30 flex items-center justify-between gap-2 text-xs">
+            <span>💡 你尚未完成第二部分（10題），完成後總分最高可達 30 題！</span>
+            <button id="btn-rank-go-p2" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#2C4A52] text-white font-semibold">去挑戰</button>
+          </div>
+        </div>
+
+        <!-- 🏆 成績排名榜（Top 5）卡片 -->
+        <div class="theme-card border rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-serif text-lg sm:text-xl font-bold flex items-center gap-1.5">
+              <span>🏆</span>
+              <span>中西區文學散步．成績排名榜（Top 5）</span>
+            </h3>
+            <span id="sync-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-medium theme-subtle border theme-text-secondary">
+              連線中…
+            </span>
+          </div>
+
+          <!-- Top 5 清單容器 -->
+          <div id="leaderboard-list" class="space-y-2.5"></div>
+
+          <!-- 若當前學生排名在 5 名以外，顯示個人排名列 -->
+          <div id="my-outside-rank" class="hidden rounded-xl p-3.5 border border-dashed border-[#C49A45] bg-[#C49A45]/10 text-xs sm:text-sm font-medium text-center"></div>
+
+          <!-- 底部快捷操作 -->
+          <div class="pt-3 border-t flex flex-wrap gap-2.5" style="border-color: var(--border-color);">
+            <button id="btn-review-wrong" type="button"
+              class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-[#2C4A52] text-white font-medium text-sm hover:opacity-95 active:scale-98 transition">
+              🔍 檢視錯題回顧 (<span id="wrong-count-badge">0</span>)
+            </button>
+            <button id="btn-retry-all" type="button"
+              class="py-2.5 px-4 rounded-xl theme-subtle border font-medium text-sm hover:opacity-85 active:scale-98 transition">
+              🔄 重新挑戰練習
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部固定四分頁導覽列 -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 theme-card border-t shadow-[0_-4px_16px_rgba(0,0,0,0.06)] bottom-nav-safe" aria-label="主要導覽">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button data-tab="read" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs font-medium transition">
+        <span class="text-lg leading-none">📖</span>
+        <span>原文閱讀</span>
+      </button>
+      <button data-tab="part1" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs font-medium transition">
+        <span class="text-lg leading-none">✏️</span>
+        <span>基礎練習</span>
+      </button>
+      <button data-tab="part2" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs font-medium transition">
+        <span id="nav-p2-icon" class="text-lg leading-none">🔒</span>
+        <span>進階挑戰</span>
+      </button>
+      <button data-tab="rank" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] sm:text-xs font-medium transition">
+        <span class="text-lg leading-none">📊</span>
+        <span>排名榜</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 學生姓名設定彈窗 -->
+  <div id="modal-name" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="theme-card border rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="font-serif text-lg font-bold">👤 設定學生姓名</h3>
+      <p class="text-xs theme-text-secondary leading-relaxed">
+        輸入你的班別及姓名（例如「3A 陳小明」），完成練習後將顯示於成績單及 Top 5 排名榜。
+      </p>
+      <input id="modal-name-input" type="text" maxlength="20" placeholder="例如：3A 陳小明"
+        class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border text-sm focus:outline-none focus:ring-2 focus:ring-[#2C4A52]" />
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button id="btn-cancel-name" type="button" class="px-4 py-2 rounded-xl theme-subtle border text-sm font-medium">取消</button>
+        <button id="btn-save-name" type="button" class="px-4 py-2 rounded-xl bg-[#2C4A52] text-white text-sm font-medium">儲存姓名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置個人進度確認彈窗 -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="theme-card border rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="font-serif text-lg font-bold">確定要重置個人進度嗎？</h3>
+      <p class="text-sm theme-text-secondary leading-relaxed">
+        這將會清除你本機的已讀標記及第一、二部分作答紀錄（不會刪除雲端排名榜紀錄），讓你重新挑戰。
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl theme-subtle border text-sm font-medium">取消</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-[#A64B38] text-white text-sm font-medium">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 錯題回顧彈窗 -->
+  <div id="modal-wrong" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="theme-card border rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <h3 class="font-serif text-lg font-bold">🔍 錯題回顧與解析</h3>
+        <button id="btn-close-wrong" type="button" class="w-8 h-8 rounded-full theme-subtle flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="wrong-list-body" class="p-4 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. 完整三篇篇章原文資料（一字不漏）
+    // =========================================================================
+    const ARTICLES = [
+      {
+        id: 'a1',
+        tag: '篇章一',
+        title: '《中環街市流浪記》',
+        meta: '作者：余震宇｜日期：2022-12-08',
+        paragraphs: [
+          '午夜時分，一名八歲女童伏在中環街市外的欄杆，頭髮亂蓬、面容疲倦、衣服骯髒，穿上的白鞋早被污漬染成黑色。一名路過的婦人見狀，於心不忍，便上前了解，在勸說下先帶著孤雛回家洗澡，並煮了些熱食。女童進食後，倒頭便睡。',
+          '翌日，女童一覺醒來，婦人才慢慢探問身世。',
+          '原來女童叫袁小妹，生於貧苦家庭，父親為搬運工人，整天在外苦幹，極少帶女兒外出遊玩。由於無人管束，在家沉悶，便決定來一次中環漫遊。為了見識人生百態，她便選擇來到中環街市，一睹傳聞中的光怪陸離。',
+          '順著卅間（註：「卅間」的名源自該處昔日有三十間屋而得名。具體範圍約為荷李活道以南、堅道以北、卑利街以西的地帶。）南下，沿路大多是穿著唐裝衫褲的婦女，間中有一些身穿白色背心的苦力。不久，中環街市便映入眼簾，這座人稱全中國最大的街市，建築風格摩登時髦，一些上穿白色斜襟唐裝衫、下著黑褲的女傭，正在魚貫步入街市選購餸菜，為晚膳作好準備。',
+          '中環街市有四個入口，傳聞各有千秋，她決定都上前一窺究竟，滿足一下好奇心。',
+          '租庇利街的入口，聚滿一群婦女，有滿布歲月痕跡的五、六十歲婦人，有十三、四歲的童工，有趣的是，她們身邊都放著竹擔。未幾，工頭叫她們起身，將一擔又一擔的泥石搬上貨車，雙方談好每擔由三、四毫至一元幾角不等，原來這邊是人力市場介紹所。',
+          '德輔道中朝向電車路，行人來往不輟。這邊的管理，也跟其他三面大有不同，如果在這兒聚集，會被罰款或坐牢。這時候，袁小妹的肚子咕咕作響，後悔沒有偷得一元幾毫，在中環街市的熟食檔大快朵頤。',
+          '皇后大道中的一面，一些婦女在清晨微涼的時候，便會挑著一擔青菜，來回門口不斷叫賣。此外，幾個年紀相約的男女孩拿著小桶，在街市門外兜售小蝦，高喊著「一蚊一份」，他們趁著工人運蝦的時候，檢拾遺留的小蝦向路人求售，袁小妹見狀，也希望賺得一毫五仙，買些熱食來安慰空洞的肚皮。',
+          '這些蝦桶，來自街市左邊的域多利皇后街。蝦桶都鋪了蓋，防止搬運的時候有蝦跳出來。搬運工人等鮮蝦送的時候，便坐在膠桶上。蝦到的時候，便一擁而上，兩個人一組扛著鮮蝦送入街市。不過，每逢搬一桶蝦，也只賺得幾毫子，袁小妹餓得沒有力氣，打消了即場應徵的念頭。',
+          '突然，域多利皇后街的一邊，傳來了喧嘩聲，原來數十名苦力正在毆鬥。袁小妹不怕危險，立即從人叢中鑽出跑去，便見有兩幫人以竹竿為武器，打得難分難解，旁人四散走避，卻退到街角欣賞好戲。過了一段時間，衝鋒隊姍姍來遲，抓了幾個苦力，一場大戲落幕之後，袁小妹決定進入街市繼續搜奇。',
+          '這個長方盒的建築，中間設有一個大天井，除了方便通風、採光，也方便檔主擺放菜籃、雞籠等，陽光由中央鑽入，為這座建築帶來生氣。天井是街市的中樞，設行人天橋連接一樓及二樓。各式肉類、菜蔬及食物攤檔散布其中，轉角設有公廁，聽說港府一度擬另闢一個洋人專用的公廁，其後不了了之。',
+          '袁小妹逛了一會兒後，以為街市沒啥特別，不過看到牆上掛了一個日曆，上面清楚的寫上了一九五六年十月十四日。同一時間，雜貨檯的收音機傳來一段廣播：「政府宣布，九龍取消戒嚴，各位市民如若外出，請保持高度警覺……」袁小妹聽罷，若有所思。怎料思想未有終站，卻在魚檯遇上了一件奇事。',
+          '數十名市民圍觀魚檯，看的卻不是山珍海錯。矮小的袁小妹，被一班成年人擋著視線，只聽到以下對話：\n「呢隻嘢有啲似恐龍！」\n「嘩，好鬼『肉酸』，邊個拎嚟㗎？」\n「係飛天蠄蟧嚟㗎，好值錢！」\n「呢條係普通有腳蛇姐，一文不值！」',
+          '幾經辛苦下，袁小妹終於鑽到前面，看到這條爬蟲褐黑色的背部、黃褐色的腹部，黃色斑紋，全物披角甲，遠看似蛇皮，四肢長有五個鋒利的尖爪，靜默時如大蛇，爬行時像鱷魚。',
+          '這時候，主人從籠裡將牠放出來，那條大蟲一步又一步緩緩爬出，最初只是舉目張看，未幾卻兇性大發，迅速地爬向牆上。如此電光火石的瞬間，主人卻淡定地拿起一根木棍，將這條大蟲拍下來，並用白布蓋在牠的頭部。由於現場的氣氛熱烈，大呼小叫不絕於耳，那條大蟲非常驚懼，後肢及尾巴仍然勁力擺動，最後主人的手上添了三處傷口。',
+          '「呢條蜥蜴好少見人，今日嚇親大家，唔好意思！」',
+          '袁小妹見狀，嚇得由人前鑽到人後，不小心踩了地板的積水，弄得白鞋慘變黑鞋，瞥見魚檔主人腳穿木屐，便領悟了購買海鮮必須步步為營，不過也沒有辦法，鞋已報銷，唯有繼續流浪中環街市。',
+          '來到了菜欄。德輔道中入口一直要求道路暢通，閒人不得停留，一切源於菜蔬肉類經碼頭上岸，必由德輔道中進入中環街市。袁小妹目睹苦力將貨物「擺過界」，佔據另一檔出入口，市民無法上前光顧，已略感不妙。未幾，檔主立即惡言相向，苦力不甘被嚴詞斥責，於是叫來一班大漢，將檔主打得遍體鱗傷。原本平伏了的心情，再一次變得驚恐，袁子妹讀過「雙十暴動」（註：雙十暴動，是1956年10月10日至10月12日在香港九龍及荃灣等地發生的一次騷亂，事件釀成約60人喪生，是香港史上死亡人數最高的騷亂暴動事件。）的報導，懼怕打鬥最終流血收場，嚇得奪路狂奔。',
+          '為了避難，不得已來到三樓熟食檔。',
+          '這兒大概有廿多個熟食檔，這些檔口原本位於士丹頓街及德忌笠街，後來奉政府命遷往中環街市，一律棄用煤爐，改用了火水爐。這兒的確有珍饈百味，煎炒煮炸，式式俱備。可惜袁小妹身無分文，只可以趁食客離去，偷偷上前吃剩下來的飯食，彷佛像一個童丐。',
+          '直至晚上八時，中環街市關門，晚飯後前來買水果的市民也逐漸離場。袁小妹見時間已晚，回家必被責罵，決定找個角落休息，明天再作打算。怎料一眾豬肉佬，在打烊後將肉檯變成賭桌，圍在這兒賭牌九。正當興高采烈之際，大隊警員悄悄地埋伏，整個過程被袁小妹看在眼裡，打算聲張之際，眾多便衣一湧而上，豬肉佬一網成擒。',
+          '袁小妹僥倖沒有被警察抓住，然後趁無人離開中環街市，俯伏在欄杆外歇息。路過的婦人見狀，先接返家中，翌日致電袁父領回女兒。袁父看見女兒歷盡白劫，既沒有打罵，也捨不得責怪，連聲鞠躬、道謝後，便默默離去。',
+          '這次經歷讓袁小妹看盡了人生百態，從激烈打鬥中領會生活艱難，也算是上了人生重要的一課吧！'
+        ]
+      },
+      {
+        id: 'a2',
+        tag: '篇章二',
+        title: '《卑利街印象》',
+        meta: '作者：秀實',
+        paragraphs: [
+          '因着一些私人事務，我找到卑利街來。',
+          '先前，對卑利街的一切，我是全然的陌生。就算好些日子以前，我曾經路過，但也是全不知曉的留不下任何印記。這原是一條與我生命毫無關連的寂寂無聞的「線索」。而現在，時間經已約好，若要不誤時的抵達，預早翻翻街道圖是較為穩當的。',
+          '英文PEEL，意即果皮，現在譯為「卑利」。如果說開埠之初，這裏是販賣乾果皮屑的市集，這當屬毫無根據的美麗的聯想。但這些街道的掌故，既和我的私人事務無闕，就懶作任何的翻查了。',
+          '卑利街在中環，起點靠近中央街市，由皇后大道中折入，盡頭是半山的羅便臣道。當中有崎嶇狹窄、角度陡斜的一段。走畢全程，是不輕鬆的。',
+          '港島這些依據地勢而闢建的街道，原有兩個共同的特色。一是行人路建成階梯，馬路面是崎嘔不平的斜坡，另一是走在路中，可以看到樓宇夾縫裏的一截海港。但因都市發展，填海建廈，和其他的道路一樣，卑利街的後一個特色，也就在歲月的輪轉中消失了。',
+          '我走在卑利街上。',
+          '街道兩旁的樓宇，都是五、六層高，是戰後初期的建築物。臨街是窗子的，窗欄都掛滿雜物，或晾衣、或懸食、或點綴着綠色的盆裁。若是露台，則多堆滿大大小小不經修剪的植物，枯葉羼雜新葉，雜亂中有生機。露台的圍欄都已剝落和鏽蝕了，透出滄桑歲月裏的破落風貌。',
+          '街的下段闢為小販認可區，堆排着販賣各式各樣雜物的攤子；稍後的一段是市場，肉販菜販乾貨濕貨混雜，使得本已狹窄的車路更顯擠迫。趕市場時路過，急性子的人心裏便咒罵着，但方便了坊眾購物，價錢又較大道上便宜，嘈吵混雜，似乎是無所謂了。',
+          '令人感到狹窄的不僅是兩旁的攤販，那低至恍似就懸在頭頂上的招牌，壓着每一個過路人。這當然不是繁華大道上熠熠閃耀的霓虹招牌，僅在簡陋的鐵架上鑲嵌了鐵片，然後寫上斗大的字，油漆雖已暗瘂剝落，但書法藝術的味道依然可嚐。這些未經修剪橫伸的枝條，分別寫上了「悅來瓷器」、「森記書局」、「生福祥香莊」、「美新機器乾洗」、「東藝燙金廠」、「新寶石美髮屋」、「利來玉器」、「泰昌押」……形形色色。街道的風光，可想而知，行人路過，就如走在一個甬道中。',
+          '較高處有一截路面輔上麻石，無數的人踏過，無數的風雨洗滌過，但石上獨特的紋理依然清晰可見，縷刻着卑利街的年齡和滄桑。',
+          '卑利街以荷李活道為界，分作兩段。下段熱鬧，上段靜寂。',
+          '臨近士丹頓街處有一道陡直的石梯，梯旁建有一座廟宇叫「伯公老爺廟」。那是一座袖珍小廟，安放在鐵皮搭建的簡陋建築裏。柱上刻鑿着兩副聯子，外頭的是「陶塘顯迹傳千古，石壁揚靈及四方」，內裏則寫道：「伯伯威無上，公公澤孔長」。油漆已不全，但仍可見其端正飽滿。廟雖小而簡，香火卻甚盛，廟前懸着數個香塔，煙霧彌漫小小的廟中。伯公老爺深受坊眾的敬拜，而這個廟子，也必鈎沉着無數的靈迹和掌故，相信就在那些出出入入的善信的口邊。',
+          '由廟再上，又是一道石梯，上接羅便臣道，這是卑利街的盡頭。這裏車馬喧喧，行人也多，又是另一番景象。人走到這裏，雙腳已倦，也不願折返原路了。',
+          '對卑利街，我是陌生的。但和其他街道一樣，走在其中，左顧右看，有着一份親切感。街的風貌日日依舊，街的掌故繼續流傳，未看過，不知道，這不打緊，只要你仍然熱愛這個城市！'
+        ]
+      },
+      {
+        id: 'a3',
+        tag: '篇章三',
+        title: '《記．舊城街市》',
+        meta: '作者：羅雅寧｜日期：2022-09-29',
+        paragraphs: [
+          '香港是一個很奇妙的地方，在中環這個繁囂的商業中心區，人來人往的皇后大道中，沿行人電梯往山上走不遠有一個歷史悠久的露天市集，我們叫它做嘉咸街街市。對許多在這裡生活或工作的人來説，這兒是我們城市的心臓，也是城市的肚皮。',
+          '曾幾何時，嘉咸街、卑利街這兩條連接中環及半山的斜路上滿佈密密麻麻的攤檔，小販們熱情地叫賣，蔬菜、水果、蛋、鮮魚、肉，也有麵店、海味店、雜貨店，而附近的小街則有烹煮各式美食的大排檔、茶餐廳。',
+          '從早到晚，這個屹立中環的古老街市是一道道美麗的風景。晨光熹微，檔主們打開那個只有四尺乘三尺的排檔，細心地將他們的貨品擺放好，並用膠箱木板砌出更大的擺放空間。由於街市立足於一個斜坡上，那些排檔的設計也必須是高低腳的，以配合街的斜度，擺放時要特別小心，否則生果或蕃茄會一個個滾下山坡，蔚為奇觀。小販們又喜歡將雨傘倒掛在檔的雨簷邊，據説是為了延伸遮光擋雨的範圍。白天街市有人頭湧湧的時候，也有較清閑的片刻。到了黃昏放工時段，檔販們忙完最後一輪便開始收拾，清洗街道，街市回歸一片靜寂，只剩下結志街街頭的花檔開至深夜。',
+          '街市是一個人與人交流的地方。中環的上班一族、住在附近的街坊都喜歡來嘉咸街買餸，因這裡有超級市場找不到的人情味。我最愛幫趁嘉咸街黃生的雞蛋檔，小小的檔口有來自世界各地的雞蛋 ; 我家人少，有時只買四隻，他會幫我挑選並將雞蛋用報紙包好，讓我放進袋中。我問起他爸媽，他告知兩老身體健壯，有空會來蛋檔看看。十多年前黃老先生和太太打理蛋檔，那時背後的唐樓還在，地庫就是蛋檔的貨倉，而他們一家就住樓上。還有永和號雜貨店，所在的唐樓是全港最古老的，當年我常常帶學生去參觀，店主關伯必會耐心講解店內的種種，他數十年前從內地來港就開始在這店打工，後來成為老闆一直做到退休，他的經歷同學們都聽得津津有味。',
+          '2007年市區重建局展開重建嘉咸街卑利街一帶，收購了數十楝唐樓，大部分被清拆。永和號唐樓因其歷史價值能逃過一劫，但老店結業，居民搬走，只留下小販排檔在街上，和一個新建的小型街市。打椿起樓歷時逾年，市集夾在地盤中間，艱苦經營。過了不久，四十層高的豪宅拔地而起，發展商命名My Central，市集仍在，但另一邊又開始打樁起寫字樓和酒店。我們的街市就是這樣在夾縫中爭扎求存，有點像香港現時的景況。',
+          '表面上雜亂無章的嘉咸街街市，其實沉澱了一層又一層的歷史。街市近閣麟街有一片草叢，內裡藏著一幅逾百尺長高十多尺有間隔的青磚牆，初時沒有人知道它是什麼，但經過關注組和一群歷史愛好者深入研究，發現這些青磚牆原來是十棟早期背靠背唐樓的遺跡，是香港唯一的現存證據。這列背靠背唐樓建於1879-1880年之間，由於當時香港尚未有完善的建築物條例，房屋背後毋需留有通風後巷，後來香港爆發鼠疫，港府為改善住屋環境立法禁止背靠背唐樓，這種唐樓從此絕跡。這幅機緣巧合遺留下來的磚牆立足在百年市集中間，經歷這區風風雨雨，當中竟又連繫到一名叫紅毛嬌的女子。',
+          '話説閣麟街背後有一條吉士笠街（以殖民地官員命名），別名紅毛嬌街。許多人一直以為紅毛嬌是指洋人妓女，那條街亦確實曾有妓院。但我們發現紅毛嬌其實另有其人，根據本地史學家施其樂牧師（Reverend Carl T. Smith）的研究，紅毛嬌原名吳亞嬌，是水上人，與美藉船長James Bridges Endicott有一段非婚關係，後來關係結束，Endicott將吉士笠街上（即青磚牆位置）的數楝房屋送給亞嬌。亞嬌定居於此，由於她長袖善舞，又是一眾涉外婚婦的首領，在區內頗具名氣，吉士笠街就逐漸被稱為紅毛嬌街。',
+          '市區重建局本來無意保育這片古蹟，由於遺跡隱密，我們遂舉辦了多次導賞團帶市民參觀古牆，又在街上以話劇的形式演繹紅毛嬌的故事。一幅古老青磚牆就因這傳奇女子的故事而變得生動立體，讓觀者更易投入去理解當年的歷史環境。我們的研究和詮釋最終說服了當局，在發展項目中預留位置原址保育部分樓房遺跡，讓老磚牆繼續為我們說舊城故事。',
+          '即使我們最終不能改變街市被重建的命運，我們都希望盡力保留街市內的古蹟，和那個活生生的市集和裡面的人。街市是一個社區網絡，一個人際關係的載體，不是開一間超級市場就可以取代。在當局宣佈重建初期，我們曾在街上進行問卷調查，受訪者都支持保留街市，令我們印象最深是一位外籍男士，他告訴我們他特意選擇住在這區正是因為這個街市，「街市讓他有家的感覺」。',
+          '甚麼是家的感覺？是放工來街市買餸為所愛的人準備晚餐的感覺？是檔販友善地跟你打招呼，耐心向你講解怎樣烹煮食材？是長年累月的熟悉感，嘉咸街的斜坡、聲音、氣味和光線？是甚麼令我們有歸屬感，覺得這個城市是屬於我們的？',
+          '我們如何去保育一個街市、一個城市、一個家？在美好事物行將消失之際，我們還可做些甚麼？記得研究中段我們曾舉辦過一次活動（尋找說故事的人），希望找一些志同道合的朋友，一起做研究並以不同的方式將故事廣傳開去。結果真的有一班「身懷絕技」的有心人來幫忙，大家一起去發掘這裡的故事，一起去想辦法令更多人知道。對於我城的庶民歷史，大家都渴望認識更多，而最有效的方法，就是自己親身參與發掘的工作，並有系統地記錄和保存。透過參與，我們或許可以改變一個城市的命運。'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 第一部分：20 題基礎內容理解（4選1）
+    // =========================================================================
+    const PART1_QUESTIONS = [
+      {
+        source: '《中環街市流浪記》',
+        q: '袁小妹決定獨自到中環街市漫遊的主要原因是甚麼？',
+        options: [
+          '幫搬運工人父親送貨到街市',
+          '在家無人管束且感到沉悶，想見識人生百態',
+          '與朋友相約到三樓熟食檔吃晚飯',
+          '逃避學校功課及老師責罵'
+        ],
+        ans: 1,
+        exp: '文中提及父親整天苦幹極少帶她外出，她「由於無人管束，在家沉悶，便決定來一次中環漫遊。為了見識人生百態，她便選擇來到中環街市」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '在中環街市的四個入口中，哪一個入口是「人力市場介紹所」，聚集了帶著竹擔等待搬運泥石的婦女和童工？',
+        options: [
+          '租庇利街入口',
+          '德輔道中入口',
+          '皇后大道中入口',
+          '域多利皇后街入口'
+        ],
+        ans: 0,
+        exp: '文中描述「租庇利街的入口，聚滿一群婦女……身邊都放著竹擔……原來這邊是人力市場介紹所」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '為甚麼中環街市「德輔道中」入口規定閒人不得停留聚集？',
+        options: [
+          '該處設有警署及衝鋒隊駐守',
+          '該處專門留給洋人及官員進出',
+          '菜蔬肉類經碼頭上岸後必由該處進入街市，須保持道路暢通',
+          '該處正在興建行人天橋及公廁'
+        ],
+        ans: 2,
+        exp: '文中指出「德輔道中入口一直要求道路暢通，閒人不得停留，一切源於菜蔬肉類經碼頭上岸，必由德輔道中進入中環街市」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '在域多利皇后街一邊，袁小妹目睹了甚麼突發事件？',
+        options: [
+          '搬運工人因鮮蝦跳出膠桶而爭吵',
+          '數十名苦力分成兩幫以竹竿毆鬥，最後衝鋒隊到場抓人',
+          '熟食檔煤爐著火引起市民恐慌',
+          '一批市民在街頭抗議港府實施戒嚴'
+        ],
+        ans: 1,
+        exp: '域多利皇后街傳來喧嘩聲，兩幫數十名苦力以竹竿作武器毆鬥，衝鋒隊姍姍來遲抓了幾個苦力。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '中環街市建築中央的大天井，主要有哪些功用？',
+        options: [
+          '專供熟食檔擺放火水爐及餐桌',
+          '作為泊車及貨車卸貨的場地',
+          '方便通風、採光，以及讓檔主擺放菜籃、雞籠等',
+          '舉行街頭話劇及社區導賞活動'
+        ],
+        ans: 2,
+        exp: '原文清楚說明「中間設有一個大天井，除了方便通風、採光，也方便檔主擺放菜籃、雞籠等」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '袁小妹在魚檯見到市民圍觀的那條令大家議論紛紛的「大蟲」，其實是甚麼動物？',
+        options: [
+          '大型鱷魚',
+          '罕見的蜥蜴',
+          '飛天蠄蟧',
+          '有毒大蛇'
+        ],
+        ans: 1,
+        exp: '主人最後向群眾道歉說：「呢條蜥蜴好少見人，今日嚇親大家，唔好意思！」'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '袁小妹原本潔白的白鞋是怎樣變成黑鞋的？',
+        options: [
+          '在街市外幫忙搬運泥石時弄髒',
+          '逃避豬肉佬賭檔的警員追捕時跌倒',
+          '被蜥蜴嚇得退後時，不小心踩進魚檔地板的積水',
+          '在三樓熟食檔幫忙清理煤爐灰燼'
+        ],
+        ans: 2,
+        exp: '文中寫她見蜥蜴發難「嚇得由人前鑽到人後，不小心踩了地板的積水，弄得白鞋慘變黑鞋」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '根據文中日曆及收音機廣播，袁小妹流浪中環街市那天是何年何月何日？當時香港剛發生甚麼歷史事件？',
+        options: [
+          '1956年10月14日；剛發生「雙十暴動」',
+          '1967年10月14日；剛實施制水措施',
+          '1880年10月10日；剛爆發香港鼠疫',
+          '2007年9月29日；剛宣佈市區重建'
+        ],
+        ans: 0,
+        exp: '牆上日曆寫著「一九五六年十月十四日」，收音機廣播九龍取消戒嚴，後文亦註明當時剛發生1956年10月10日至12日的「雙十暴動」。'
+      },
+      {
+        source: '《中環街市流浪記》',
+        q: '晚上八時街市關門後，袁小妹在街市內目睹一眾豬肉佬在做甚麼，最終被便衣警員拘捕？',
+        options: [
+          '偷竊魚檔的海鮮',
+          '將肉檯當作賭桌聚賭牌九',
+          '偷偷使用違禁的煤爐煮食',
+          '與菜欄苦力再次持竹竿毆鬥'
+        ],
+        ans: 1,
+        exp: '文中寫「一眾豬肉佬，在打烊後將肉檯變成賭桌，圍在這兒賭牌九」，結果被埋伏的便衣警員一網成擒。'
+      },
+      {
+        source: '《卑利街印象》',
+        q: '根據秀實的記述，卑利街的起點和盡頭分別位於何處？',
+        options: [
+          '起點在德輔道中，盡頭在荷李活道',
+          '起點靠近中央街市（由皇后大道中折入），盡頭是半山羅便臣道',
+          '起點在堅道，盡頭在結志街',
+          '起點在閣麟街，盡頭在士丹頓街'
+        ],
+        ans: 1,
+        exp: '原文指出「卑利街在中環，起點靠近中央街市，由皇后大道中折入，盡頭是半山的羅便臣道」。'
+      },
+      {
+        source: '《卑利街印象》',
+        q: '作者指出港島依地勢闢建的街道原有兩個共同特色，其中哪一個特色已因都市發展而消失？',
+        options: [
+          '行人路建成階梯、馬路是崎嶇斜坡',
+          '兩旁盡是五六層高的戰後樓宇',
+          '走在路中能看到樓宇夾縫裏的一截海港',
+          '路面鋪上具有獨特紋理的麻石'
+        ],
+        ans: 2,
+        exp: '作者指出兩個特色為「階梯與斜坡」及「樓宇夾縫裏的一截海港」，但「因都市發展，填海建廈……後一個特色，也就在歲月的輪轉中消失了」。'
+      },
+      {
+        source: '《卑利街印象》',
+        q: '卑利街是以哪一條街道為界，分成下段熱鬧、上段靜寂兩部分？',
+        options: [
+          '士丹頓街',
+          '堅道',
+          '皇后大道中',
+          '荷李活道'
+        ],
+        ans: 3,
+        exp: '文中明言「卑利街以荷李活道為界，分作兩段。下段熱鬧，上段靜寂」。'
+      },
+      {
+        source: '《卑利街印象》',
+        q: '臨近士丹頓街陡直石梯旁的「伯公老爺廟」有甚麼特點？',
+        options: [
+          '建築宏偉華麗，但甚少善信參拜',
+          '位於鐵皮搭建的簡陋袖珍小廟裏，但香火甚盛',
+          '已被市區重建局清拆改建為豪宅',
+          '廟前掛滿耀眼的現代霓虹招牌'
+        ],
+        ans: 1,
+        exp: '原文描述伯公老爺廟「安放在鐵皮搭建的簡陋建築裏……廟雖小而簡，香火卻甚盛」。'
+      },
+      {
+        source: '《卑利街印象》',
+        q: '作者提到卑利街下段雖嘈吵混雜，但為何坊眾似乎並不介意？',
+        options: [
+          '因為該處禁止車輛駛入，非常安全',
+          '因為只有該處可以買到洋人專用的日用品',
+          '因為方便坊眾購物，且價錢較大道上便宜',
+          '因為該處每晚都有街頭話劇表演'
+        ],
+        ans: 2,
+        exp: '原文寫道「但方便了坊眾購物，價錢又較大道上便宜，嘈吵混雜，似乎是無所謂了」。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '嘉咸街街市的排檔為何採用「高低腳」設計，並將雨傘倒掛在雨簷邊？',
+        options: [
+          '純粹為了美觀和吸引外籍遊客拍照',
+          '高低腳是配合街道斜度防止貨品滾下山坡，倒掛雨傘是為了延伸遮光擋雨範圍',
+          '為了方便在市區重建地盤搬遷檔口',
+          '為了遵循1880年的香港建築物條例'
+        ],
+        ans: 1,
+        exp: '原文解釋排檔立足於斜坡須用高低腳配合斜度免生果蕃茄滾下山坡，倒掛雨傘則是延伸遮光擋雨的範圍。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '作者羅雅寧在嘉咸街光顧黃生的雞蛋檔時，哪些細節體現出超級市場找不到的人情味？',
+        options: [
+          '雞蛋全部免費送給街坊',
+          '即使只買四隻雞蛋，檔主也會細心挑選並用報紙包好，且彼此寒暄問候家人',
+          '檔主提供二十四小時網上送貨服務',
+          '檔主會將雞蛋直接煮熟讓客人即場品嚐'
+        ],
+        ans: 1,
+        exp: '作者只買四隻蛋，黃生仍會幫她挑選並以報紙包好，作者亦自然地問候黃生的父母，展現濃厚人情味。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '2007年市區重建局展開重建後，全港最古老的「永和號」唐樓命運如何？',
+        options: [
+          '與其他數十棟唐樓一樣被完全清拆',
+          '改建成四十層高的豪宅 My Central',
+          '因歷史價值逃過清拆一劫，但老店結業、居民搬走',
+          '仍由關伯繼續經營雜貨店至今'
+        ],
+        ans: 2,
+        exp: '原文寫「永和號唐樓因其歷史價值能逃過一劫，但老店結業，居民搬走」。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '閣麟街草叢內發現的青磚牆是香港唯一現存的「背靠背唐樓」遺跡。當年港府為何立法禁止興建這種唐樓？',
+        options: [
+          '因為發生嚴重火災及暴動',
+          '因為香港爆發鼠疫，港府為改善住屋通風環境而立法禁止',
+          '因為唐樓結構太高阻擋維港海景',
+          '因為要騰出土地興建中環街市'
+        ],
+        ans: 1,
+        exp: '原文指出這種唐樓背後無通風後巷，「後來香港爆發鼠疫，港府為改善住屋環境立法禁止背靠背唐樓」。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '根據施其樂牧師的研究，吉士笠街別名「紅毛嬌街」中的「紅毛嬌」真實身分是誰？',
+        options: [
+          '一位在閣麟街賣花的洋人女子',
+          '原名吳亞嬌的水上人，獲美籍船長贈予數棟房屋，長袖善舞且是涉外婚婦首領',
+          '負責管理嘉咸街街市的殖民地女官員',
+          '一名在永和號打工的女店員'
+        ],
+        ans: 1,
+        exp: '施其樂牧師研究發現紅毛嬌原名吳亞嬌，是水上人，與美籍船長曾有非婚關係並獲贈房屋，因長袖善舞及為涉外婚婦首領而在區內聞名。'
+      },
+      {
+        source: '《記．舊城街市》',
+        q: '關注組最終如何成功說服當局，在發展項目中預留位置原址保育部分青磚牆遺跡？',
+        options: [
+          '透過舉辦導賞團參觀古牆及在街上以話劇演繹紅毛嬌的故事，進行研究和詮釋',
+          '集資從發展商手中買下整片土地',
+          '發起全港小販罷市抗議一個月',
+          '向法庭申請永久禁止興建 My Central 豪宅'
+        ],
+        ans: 0,
+        exp: '文中說明關注組舉辦多次導賞團及街頭話劇演繹紅毛嬌故事，讓古牆變得生動立體，最終研究和詮釋說服了當局原址保育。'
+      }
+    ];
+
+    // =========================================================================
+    // 3. 第二部分：10 題進階文學鑑賞挑戰（4選1）
+    // =========================================================================
+    const PART2_QUESTIONS = [
+      {
+        category: '寫作手法．敘事結構',
+        source: '《中環街市流浪記》',
+        q: '《中環街市流浪記》開篇先寫午夜時分衣衫骯髒的袁小妹伏在街市外欄杆被婦人收留，翌日才從她的身世回溯白天的中環街市經歷。這種記敘手法屬於甚麼？有何表達效果？',
+        options: [
+          '順敘法；令文章脈絡平鋪直敘、條理清晰',
+          '倒敘法；先拋出女童狼狽流浪的結果，製造懸念，吸引讀者追看背後原因',
+          '插敘法；補充交代一九五六年香港的歷史背景',
+          '補敘法；在文末才揭露袁小妹的真實身分'
+        ],
+        ans: 1,
+        exp: '先寫「結果」（午夜流浪被收留），再回溯「起因與經過」（日間遊歷），屬典型倒敘法，能製造懸念，引起讀者好奇心。'
+      },
+      {
+        category: '寫作手法．視角與歷史烘托',
+        source: '《中環街市流浪記》',
+        q: '在《中環街市流浪記》中，作者刻意安排八歲女童在街市牆上看到「一九五六年十月十四日」的日曆，又聽到收音機廣播「九龍取消戒嚴」。這種寫法在全文中有何作用？',
+        options: [
+          '交代時代背景，以當時剛經歷雙十暴動的動盪氣氛，側寫底層市民生活艱難與不安',
+          '表現袁小妹年紀雖小卻熱愛聽收音機新聞',
+          '說明當時中環街市內已經非常繁榮安定',
+          '證明中環街市的雜貨檯貨品種類齊全'
+        ],
+        ans: 0,
+        exp: '透過日曆與廣播自然點出1956年雙十暴動後的時代背景，與後文苦力毆鬥、菜欄衝突互相呼應，強化動盪年代小市民謀生之艱難。'
+      },
+      {
+        category: '修辭手法',
+        source: '《卑利街印象》',
+        q: '《卑利街印象》中，作者這樣描寫街上的鐵片招牌：「這些未經修剪橫伸的枝條……行人路過，就如走在一個甬道中。」這句話運用了甚麼修辭手法？突顯了卑利街甚麼特色？',
+        options: [
+          '擬人與誇張；突顯招牌生動活潑、色彩繽紛',
+          '暗喻與明喻；形象地刻畫招牌雜亂密集且低懸頭頂，令街道顯得狹窄壓迫',
+          '排比與反問；批評商戶胡亂掛設招牌破壞市容',
+          '對偶與借代；讚美中環商業區繁華興盛'
+        ],
+        ans: 1,
+        exp: '將招牌直接說成「未經修剪橫伸的枝條」是暗喻；將行人路過比作「如走在一個甬道中」是明喻，具體呈現招牌密集低壓造成的狹窄感。'
+      },
+      {
+        category: '寫作手法．空間與結構',
+        source: '《卑利街印象》',
+        q: '《卑利街印象》主要採用了哪一種寫作順序來描寫街道風貌？',
+        options: [
+          '時間推移法（由清晨寫到深夜）',
+          '步移法／空間順序（由皇后大道中折入，經下段、荷李活道、士丹頓街石梯，一直上行至羅便臣道）',
+          '邏輯因果法（由街道命名推論到填海原因）',
+          '先總後分法（先概括伯公老爺廟再分述各店舖）'
+        ],
+        ans: 1,
+        exp: '作者隨自己腳步由卑利街起點（皇后大道中）一路拾級而上至盡頭（羅便臣道），沿途移步換景，屬於典型的「步移法」。'
+      },
+      {
+        category: '作者感情',
+        source: '《卑利街印象》',
+        q: '在《卑利街印象》中，作者對卑利街的情感經歷了怎樣的轉變？',
+        options: [
+          '由起初的厭惡嫌棄，轉變為後來的無奈接受',
+          '由起初的熱愛熟悉，轉變為因填海消失海景而徹底失望',
+          '由起初的全然陌生、視為毫無關連的「線索」，轉變為走入其中的親切感與對城市的熱愛',
+          '由起初的好奇興奮，轉變為因雙腳疲倦而不願再踏足香港舊街'
+        ],
+        ans: 2,
+        exp: '開篇稱「全然的陌生」、「毫無關連」，末段卻感悟「有着一份親切感……只要你仍然熱愛這個城市」，展現由陌生到親切熱愛的情感昇華。'
+      },
+      {
+        category: '修辭手法',
+        source: '《記．舊城街市》',
+        q: '《記．舊城街市》開篇稱嘉咸街街市是「我們城市的心臟，也是城市的肚皮」。作者運用這個比喻想表達甚麼？',
+        options: [
+          '街市位於中環正中央，而且面積像人的肚皮一樣龐大',
+          '街市既為市民提供日常飲食溫飽（肚皮），更是維繫社區活力與人情脈搏的核心（心臟）',
+          '街市內專賣肉類和內臟，是市民買餸的唯一選擇',
+          '諷刺中環商業區只重吃喝享樂，缺乏文化氣息'
+        ],
+        ans: 1,
+        exp: '以「心臟」喻社區生命力與情感核心，以「肚皮」喻日常民生飲食供給，生動點出露天街市在城市生活中不可或缺的雙重價值。'
+      },
+      {
+        category: '寫作手法．對比與象徵',
+        source: '《記．舊城街市》',
+        q: '《記．舊城街市》中，作者描寫「四十層高的豪宅拔地而起，發展商命名 My Central，市集仍在，但另一邊又開始打樁起寫字樓和酒店。我們的街市就是這樣在夾縫中掙扎求存，有點像香港現時的景況。」這段文字運用了甚麼手法？',
+        options: [
+          '運用對比與類比（借物喻境），以古老街市被高樓包圍的處境，寄託對香港本土文化在急劇變遷中求存的憂慮',
+          '運用誇張手法，讚揚香港地產發展商的建築速度驚人',
+          '運用反語手法，諷刺街市小販不願意搬入現代化商場',
+          '運用設問手法，探討中環應否興建更多酒店和豪宅'
+        ],
+        ans: 0,
+        exp: '將簡樸矮小的古老街市與四十層高豪宅、酒店形成強烈對比，再類比「像香港現時的景況」，表達作者對舊城特色與本土文化面臨擠壓的擔憂。'
+      },
+      {
+        category: '修辭手法與語氣',
+        source: '《記．舊城街市》',
+        q: '《記．舊城街市》倒數第二段連用多個問句：「甚麼是家的感覺？是放工來街市買餸……是檔販友善地跟你打招呼……是長年累月的熟悉感……？」這組句子主要運用了甚麼修辭，有何效果？',
+        options: [
+          '反語與比擬；營造幽默輕鬆的閱讀氣氛',
+          '設問與排比；層層遞進地引發讀者共鳴與思考，深化「街市即家園歸屬感」的主題',
+          '借代與頂真；簡潔交代嘉咸街的地理環境特徵',
+          '誇張與對偶；突顯受訪外籍男士的孤單心情'
+        ],
+        ans: 1,
+        exp: '先總問再連串追問列舉生活細節，兼具設問與排比效果，加強語勢並直接叩問讀者內心，令「歸屬感」與「家」的主題更具感染力。'
+      },
+      {
+        category: '跨篇比較．人物與情懷',
+        source: '綜合比較',
+        q: '比較《中環街市流浪記》與《記．舊城街市》對「街市」的刻畫，以下哪一項分析最為準確？',
+        options: [
+          '兩文均純粹歌頌街市祥和美好的一面，完全避談生活艱苦',
+          '《中環街市流浪記》側重呈現五十年代基層謀生艱難與光怪陸離的人生百態；《記．舊城街市》則著重發掘街市的人情味、庶民歷史與保育價值',
+          '《中環街市流浪記》反對保留街市；《記．舊城街市》主張拆舊建新',
+          '兩文均以第一人稱「我」的親身童年經歷作為敘事主軸'
+        ],
+        ans: 1,
+        exp: '余文以第三人稱寫八歲女童見盡1956年基層苦力掙扎與奇聞；羅文則以第一人稱記錄現代街市的人情互動、青磚牆歷史與保育行動。'
+      },
+      {
+        category: '跨篇比較．主題立意',
+        source: '綜合三篇',
+        q: '綜合三篇作品，它們共同傳達了哪一種核心關懷？',
+        options: [
+          '介紹中西區的旅遊購物攻略與必吃美食名單',
+          '透過細味舊城街道與街市的日常風貌、人情故事與歷史痕跡，喚起讀者對香港本土文化與社區記憶的珍惜和熱愛',
+          '紀錄香港建築物條例的演變與地產發展史',
+          '比較香港五十年代與現代治安及警察執法效率的差異'
+        ],
+        ans: 1,
+        exp: '三篇文章雖寫於不同時代與視角，但均以中西區街市及老街為舞台，細膩呈現草根民生、歷史掌故與人情溫度，呼應對香港本土記憶的關懷與熱愛。'
+      }
+    ];
+
+    // =========================================================================
+    // 4. 狀態管理與 Firebase Firestore 雲端同步（含優雅離線降級）
+    // =========================================================================
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const FONT_LABELS = { sm: '小', md: '中', lg: '大' };
+    const FONT_ORDER = ['sm', 'md', 'lg'];
+
+    let state = {
+      activeTab: 'read',
+      activeArticle: 0,
+      readArticles: {},
+      fontSize: 'md',
+      darkMode: false,
+      studentName: '',
+      p1Index: 0,
+      p1Answers: {},
+      p2Index: 0,
+      p2Answers: {},
+      hasAutoJumpedToRank: false
+    };
+
+    // 雲端與本機排行榜狀態
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudEnabled = false;
+    let leaderboardRecords = []; // { id, name, p1Score, p2Score, totalScore, updatedAt }
+    const localSessionId = 'local_' + Math.random().toString(36).slice(2, 10);
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    async function initCloudLeaderboard() {
+      const badge = document.getElementById('sync-mode-badge');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No Firebase config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Auth failed');
+
+        cloudEnabled = true;
+        badge.textContent = '☁️ 雲端即時同步中';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+
+        // 遵循規則：使用嚴格公開路徑，不加 orderBy/limit，於 JS 記憶體排序
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'literary_walk_leaderboard');
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && typeof d.totalScore === 'number') {
+                list.push({
+                  id: docSnap.id,
+                  name: d.name || '匿名同學',
+                  p1Score: d.p1Score || 0,
+                  p2Score: d.p2Score || 0,
+                  totalScore: d.totalScore || 0,
+                  updatedAt: d.updatedAt || Date.now()
+                });
+              }
+            });
+            leaderboardRecords = list;
+            if (state.activeTab === 'rank') renderRankTab();
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            switchToOfflineMode();
+          }
+        );
+      } catch (e) {
+        switchToOfflineMode();
+      }
+    }
+
+    function switchToOfflineMode() {
+      cloudEnabled = false;
+      const badge = document.getElementById('sync-mode-badge');
+      badge.textContent = '📱 離線模式（本機榜單）';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium theme-subtle border theme-text-secondary';
+      if (state.activeTab === 'rank') renderRankTab();
+    }
+
+    function getCurrentUserId() {
+      return (cloudEnabled && currentUser?.uid) ? currentUser.uid : localSessionId;
+    }
+
+    function getScores() {
+      let p1Score = 0;
+      Object.entries(state.p1Answers).forEach(([qIdx, optIdx]) => {
+        if (PART1_QUESTIONS[qIdx] && PART1_QUESTIONS[qIdx].ans === optIdx) p1Score++;
+      });
+      let p2Score = 0;
+      Object.entries(state.p2Answers).forEach(([qIdx, optIdx]) => {
+        if (PART2_QUESTIONS[qIdx] && PART2_QUESTIONS[qIdx].ans === optIdx) p2Score++;
+      });
+      return { p1Score, p2Score, totalScore: p1Score + p2Score };
+    }
+
+    function isPart1Completed() {
+      return Object.keys(state.p1Answers).length >= PART1_QUESTIONS.length;
+    }
+
+    function isPart2Completed() {
+      return Object.keys(state.p2Answers).length >= PART2_QUESTIONS.length;
+    }
+
+    async function submitScoreToLeaderboard(nameStr, silent = false) {
+      const cleanName = (nameStr || '').trim();
+      if (!cleanName) {
+        if (!silent) showToast('請先輸入你的班別及姓名！');
+        return;
+      }
+      if (!isPart1Completed()) {
+        if (!silent) showToast('請先完成第一部分（20題）才可提交上榜！');
+        return;
+      }
+
+      state.studentName = cleanName;
+      updateHeaderName();
+
+      const { p1Score, p2Score, totalScore } = getScores();
+      const uid = getCurrentUserId();
+      const now = Date.now();
+
+      // 檢查是否已有更佳紀錄（同一同學重做時保留最高分，但允許更新姓名）
+      const existing = leaderboardRecords.find(r => r.id === uid);
+      const bestTotal = existing ? Math.max(existing.totalScore, totalScore) : totalScore;
+      const isNewBest = !existing || totalScore >= existing.totalScore;
+
+      const payload = {
+        name: cleanName,
+        p1Score: isNewBest ? p1Score : existing.p1Score,
+        p2Score: isNewBest ? p2Score : existing.p2Score,
+        totalScore: bestTotal,
+        updatedAt: isNewBest ? now : existing.updatedAt
+      };
+
+      if (cloudEnabled && currentUser && db) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'literary_walk_leaderboard', uid);
+          await setDoc(docRef, payload);
+          document.getElementById('submit-status-badge').textContent = '✓ 已同步至雲端排名榜';
+          if (!silent) showToast(`🎉 ${cleanName} 的成績（${bestTotal}/30 題）已登上排名榜！`);
+        } catch (err) {
+          console.error('Submit error:', err);
+          upsertLocalLeaderboard(uid, payload);
+          if (!silent) showToast('已儲存至本機排名榜！');
+        }
+      } else {
+        upsertLocalLeaderboard(uid, payload);
+        document.getElementById('submit-status-badge').textContent = '✓ 已記錄於本機排名榜';
+        if (!silent) showToast(`🎉 ${cleanName} 的成績（${bestTotal}/30 題）已登上排名榜！`);
+      }
+
+      renderRankTab();
+    }
+
+    function upsertLocalLeaderboard(uid, payload) {
+      const idx = leaderboardRecords.findIndex(r => r.id === uid);
+      const record = { id: uid, ...payload };
+      if (idx >= 0) {
+        leaderboardRecords[idx] = record;
+      } else {
+        leaderboardRecords.push(record);
+      }
+    }
+
+    // =========================================================================
+    // 5. UI 渲染與互動函式
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateHeaderName() {
+      const label = state.studentName ? state.studentName : '設定姓名';
+      document.getElementById('header-name-text').textContent = label;
+      const rankInput = document.getElementById('rank-name-input');
+      if (rankInput && !rankInput.value && state.studentName) {
+        rankInput.value = state.studentName;
+      }
+    }
+
+    function applyThemeAndFont() {
+      document.body.classList.toggle('dark-mode', state.darkMode);
+      document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      document.getElementById('header-font-label').textContent = FONT_LABELS[state.fontSize] || '中';
+
+      const sizeMap = { sm: '15px', md: '17px', lg: '20px' };
+      document.getElementById('article-content').style.fontSize = sizeMap[state.fontSize] || '17px';
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const active = btn.dataset.font === state.fontSize;
+        btn.className = `font-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+          active ? 'bg-[#2C4A52] text-white border-[#2C4A52]' : 'theme-subtle theme-text-secondary'
+        }`;
+      });
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      ['read', 'part1', 'part2', 'rank'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.getElementById('reading-progress-wrap').classList.toggle('hidden', tabName !== 'read');
+
+      const unlocked = isPart1Completed();
+      document.getElementById('nav-p2-icon').textContent = unlocked ? '🏆' : '🔒';
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.remove('text-[#2C4A52]', 'text-[#8CD1DF]', 'font-bold');
+        if (isActive) {
+          btn.classList.add(state.darkMode ? 'text-[#8CD1DF]' : 'text-[#2C4A52]', 'font-bold');
+          btn.style.color = '';
+        } else {
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+
+      if (tabName === 'read') {
+        renderArticle();
+        updateReadingProgress();
+      } else if (tabName === 'part1') {
+        renderPart1();
+      } else if (tabName === 'part2') {
+        renderPart2();
+      } else if (tabName === 'rank') {
+        renderRankTab();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function formatParagraphHTML(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const withNotes = escaped.replace(
+        /（註：([^）]+)）/g,
+        '<span class="inline-note"><strong>註：</strong>$1</span>'
+      );
+      return withNotes.replace(/\n/g, '<br>');
+    }
+
+    function renderArticle() {
+      const idx = state.activeArticle;
+      const art = ARTICLES[idx];
+      const readCount = Object.values(state.readArticles).filter(Boolean).length;
+      document.getElementById('read-count-text').textContent = `${readCount} / 3`;
+
+      document.querySelectorAll('.article-pill').forEach(pill => {
+        const pIdx = Number(pill.dataset.article);
+        const isCurrent = pIdx === idx;
+        const isRead = !!state.readArticles[pIdx];
+        pill.className = `article-pill shrink-0 px-3.5 py-2 rounded-full text-sm font-medium border transition flex items-center gap-1.5 ${
+          isCurrent
+            ? 'bg-[#2C4A52] text-white border-[#2C4A52] shadow-sm'
+            : 'theme-card theme-text-secondary hover:opacity-85'
+        }`;
+        pill.querySelector('.read-badge').classList.toggle('hidden', !isRead);
+      });
+
+      document.getElementById('article-tag').textContent = art.tag;
+      document.getElementById('article-title').textContent = art.title;
+      document.getElementById('article-meta').textContent = art.meta;
+      document.getElementById('article-content').innerHTML = art.paragraphs
+        .map(p => `<p>${formatParagraphHTML(p)}</p>`)
+        .join('');
+
+      const isRead = !!state.readArticles[idx];
+      const markBtn = document.getElementById('btn-mark-read');
+      document.getElementById('mark-read-icon').textContent = isRead ? '✓' : '○';
+      document.getElementById('mark-read-text').textContent = isRead ? '已閱讀此篇' : '標記已讀';
+      markBtn.className = `px-4 py-3 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 active:scale-98 ${
+        isRead
+          ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border-emerald-600/30'
+          : 'theme-subtle theme-text-secondary'
+      }`;
+
+      document.getElementById('next-action-text').textContent =
+        idx < ARTICLES.length - 1 ? '閱讀下一篇 →' : '前往基礎練習 (20題) →';
+    }
+
+    function updateReadingProgress() {
+      if (state.activeTab !== 'read') return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      document.getElementById('reading-progress-bar').style.width = `${pct}%`;
+      document.getElementById('reading-percent-text').textContent = `${pct}%`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 第一部分渲染
+    // -------------------------------------------------------------------------
+    function renderPart1() {
+      const total = PART1_QUESTIONS.length;
+      const doneCount = Object.keys(state.p1Answers).length;
+      const { p1Score } = getScores();
+
+      document.getElementById('p1-score').textContent = p1Score;
+      document.getElementById('p1-done-count').textContent = doneCount;
+      document.getElementById('p1-progress-bar').style.width = `${(doneCount / total) * 100}%`;
+
+      const completed = isPart1Completed();
+      document.getElementById('nav-p2-icon').textContent = completed ? '🏆' : '🔒';
+      document.getElementById('p1-complete-banner').classList.toggle('hidden', !completed);
+      if (completed) {
+        document.getElementById('p1-banner-score').textContent = p1Score;
+      }
+
+      const navGrid = document.getElementById('p1-nav-grid');
+      navGrid.innerHTML = '';
+      PART1_QUESTIONS.forEach((q, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i + 1;
+        const userAns = state.p1Answers[i];
+        let cls = 'h-8 rounded-lg text-xs font-semibold transition flex items-center justify-center border ';
+        if (userAns !== undefined) {
+          cls += userAns === q.ans
+            ? 'bg-emerald-500 text-white border-emerald-600 '
+            : 'bg-[#A64B38] text-white border-[#8C3D2C] ';
+        } else {
+          cls += 'theme-subtle theme-text-secondary ';
+        }
+        if (i === state.p1Index) cls += 'ring-2 ring-[#C49A45] ring-offset-1 ';
+        btn.className = cls;
+        btn.addEventListener('click', () => {
+          state.p1Index = i;
+          renderPart1();
+        });
+        navGrid.appendChild(btn);
+      });
+
+      const idx = state.p1Index;
+      const item = PART1_QUESTIONS[idx];
+      const userAns = state.p1Answers[idx];
+
+      document.getElementById('p1-q-source').textContent = item.source;
+      document.getElementById('p1-q-num').textContent = `第 ${idx + 1} / ${total} 題`;
+      document.getElementById('p1-q-text').textContent = `${idx + 1}. ${item.q}`;
+
+      const optWrap = document.getElementById('p1-options');
+      optWrap.innerHTML = '';
+      item.options.forEach((optText, oIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = userAns !== undefined;
+
+        let styleCls = 'theme-subtle hover:border-[#2C4A52] ';
+        let iconHTML = `<span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0">${LETTERS[oIdx]}</span>`;
+
+        if (userAns !== undefined) {
+          if (oIdx === item.ans) {
+            styleCls = 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-200 ';
+            iconHTML = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>`;
+          } else if (oIdx === userAns) {
+            styleCls = 'bg-[#A64B38]/15 border-[#A64B38] text-[#8C3623] dark:text-[#F09A86] ';
+            iconHTML = `<span class="w-6 h-6 rounded-full bg-[#A64B38] text-white flex items-center justify-center text-xs font-bold shrink-0">✕</span>`;
+          } else {
+            styleCls = 'theme-subtle opacity-60 ';
+          }
+        }
+
+        btn.className = `option-btn w-full text-left p-3.5 rounded-xl border text-sm leading-relaxed flex items-start gap-3 ${styleCls}`;
+        btn.innerHTML = `${iconHTML}<span class="pt-0.5">${optText}</span>`;
+        btn.addEventListener('click', () => {
+          const wasCompleted = isPart1Completed();
+          state.p1Answers[idx] = oIdx;
+          renderPart1();
+          if (!wasCompleted && isPart1Completed()) {
+            showToast('🎉 已完成基礎練習！第二部分進階挑戰已解鎖！');
+            if (state.studentName) submitScoreToLeaderboard(state.studentName, true);
+          }
+        });
+        optWrap.appendChild(btn);
+      });
+
+      const expEl = document.getElementById('p1-explanation');
+      if (userAns !== undefined) {
+        const isCorrect = userAns === item.ans;
+        expEl.classList.remove('hidden');
+        expEl.className = `rounded-xl p-3.5 text-sm leading-relaxed border ${
+          isCorrect
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-100'
+            : 'bg-[#A64B38]/10 border-[#A64B38]/30'
+        }`;
+        expEl.innerHTML = `
+          <div class="font-bold mb-1">${isCorrect ? '✅ 答對了！' : `❌ 答錯了！正確答案是 ${LETTERS[item.ans]}`}</div>
+          <div class="theme-text-secondary">${item.exp}</div>
+        `;
+      } else {
+        expEl.classList.add('hidden');
+      }
+
+      document.getElementById('p1-prev').disabled = idx === 0;
+      document.getElementById('p1-next').disabled = idx === total - 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // 第二部分渲染（嚴格鎖定檢查）
+    // -------------------------------------------------------------------------
+    function renderPart2() {
+      const unlocked = isPart1Completed();
+      const lockedView = document.getElementById('p2-locked-view');
+      const unlockedView = document.getElementById('p2-unlocked-view');
+
+      if (!unlocked) {
+        lockedView.classList.remove('hidden');
+        unlockedView.classList.add('hidden');
+        const doneP1 = Object.keys(state.p1Answers).length;
+        const remain = PART1_QUESTIONS.length - doneP1;
+        document.getElementById('p2-lock-bar').style.width = `${(doneP1 / PART1_QUESTIONS.length) * 100}%`;
+        document.getElementById('p2-lock-remain').textContent = remain;
+        return;
+      }
+
+      lockedView.classList.add('hidden');
+      unlockedView.classList.remove('hidden');
+
+      const total = PART2_QUESTIONS.length;
+      const doneCount = Object.keys(state.p2Answers).length;
+      const { p2Score } = getScores();
+
+      document.getElementById('p2-score').textContent = p2Score;
+      document.getElementById('p2-done-count').textContent = doneCount;
+      document.getElementById('p2-progress-bar').style.width = `${(doneCount / total) * 100}%`;
+      document.getElementById('p2-done-banner').classList.toggle('hidden', doneCount < total);
+
+      const navGrid = document.getElementById('p2-nav-grid');
+      navGrid.innerHTML = '';
+      PART2_QUESTIONS.forEach((q, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i + 1;
+        const userAns = state.p2Answers[i];
+        let cls = 'h-9 rounded-lg text-xs font-semibold transition flex items-center justify-center border ';
+        if (userAns !== undefined) {
+          cls += userAns === q.ans
+            ? 'bg-emerald-500 text-white border-emerald-600 '
+            : 'bg-[#A64B38] text-white border-[#8C3D2C] ';
+        } else {
+          cls += 'theme-subtle theme-text-secondary ';
+        }
+        if (i === state.p2Index) cls += 'ring-2 ring-[#C49A45] ring-offset-1 ';
+        btn.className = cls;
+        btn.addEventListener('click', () => {
+          state.p2Index = i;
+          renderPart2();
+        });
+        navGrid.appendChild(btn);
+      });
+
+      const idx = state.p2Index;
+      const item = PART2_QUESTIONS[idx];
+      const userAns = state.p2Answers[idx];
+
+      document.getElementById('p2-q-category').textContent = item.category;
+      document.getElementById('p2-q-source').textContent = item.source;
+      document.getElementById('p2-q-num').textContent = `第 ${idx + 1} / ${total} 題`;
+      document.getElementById('p2-q-text').textContent = `${idx + 1}. ${item.q}`;
+
+      const optWrap = document.getElementById('p2-options');
+      optWrap.innerHTML = '';
+      item.options.forEach((optText, oIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = userAns !== undefined;
+
+        let styleCls = 'theme-subtle hover:border-[#A64B38] ';
+        let iconHTML = `<span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0">${LETTERS[oIdx]}</span>`;
+
+        if (userAns !== undefined) {
+          if (oIdx === item.ans) {
+            styleCls = 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-200 ';
+            iconHTML = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>`;
+          } else if (oIdx === userAns) {
+            styleCls = 'bg-[#A64B38]/15 border-[#A64B38] text-[#8C3623] dark:text-[#F09A86] ';
+            iconHTML = `<span class="w-6 h-6 rounded-full bg-[#A64B38] text-white flex items-center justify-center text-xs font-bold shrink-0">✕</span>`;
+          } else {
+            styleCls = 'theme-subtle opacity-60 ';
+          }
+        }
+
+        btn.className = `option-btn w-full text-left p-3.5 rounded-xl border text-sm leading-relaxed flex items-start gap-3 ${styleCls}`;
+        btn.innerHTML = `${iconHTML}<span class="pt-0.5">${optText}</span>`;
+        btn.addEventListener('click', () => {
+          const wasP2Done = isPart2Completed();
+          state.p2Answers[idx] = oIdx;
+          renderPart2();
+
+          if (!wasP2Done && isPart2Completed()) {
+            if (state.studentName) {
+              submitScoreToLeaderboard(state.studentName, true);
+            }
+            if (!state.hasAutoJumpedToRank) {
+              state.hasAutoJumpedToRank = true;
+              setTimeout(() => {
+                showToast('🎊 恭喜完成全部 30 題！正在為你揭曉成績與 Top 5 排名榜！');
+                switchTab('rank');
+              }, 850);
+            }
+          }
+        });
+        optWrap.appendChild(btn);
+      });
+
+      const expEl = document.getElementById('p2-explanation');
+      if (userAns !== undefined) {
+        const isCorrect = userAns === item.ans;
+        expEl.classList.remove('hidden');
+        expEl.className = `rounded-xl p-4 text-sm leading-relaxed border ${
+          isCorrect
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-100'
+            : 'bg-[#A64B38]/10 border-[#A64B38]/30'
+        }`;
+        expEl.innerHTML = `
+          <div class="font-bold mb-1.5">${isCorrect ? '✅ 鑑賞準確！' : `❌ 再細味一下！正確答案是 ${LETTERS[item.ans]}`}</div>
+          <div class="theme-text-secondary"><strong>【教師詳解】</strong>${item.exp}</div>
+        `;
+      } else {
+        expEl.classList.add('hidden');
+      }
+
+      document.getElementById('p2-prev').disabled = idx === 0;
+      document.getElementById('p2-next').disabled = idx === total - 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // 第四分頁：成績單與 Top 5 排名榜渲染
+    // -------------------------------------------------------------------------
+    function renderRankTab() {
+      const unlocked = isPart1Completed();
+      const lockedView = document.getElementById('rank-locked-view');
+      const unlockedView = document.getElementById('rank-unlocked-view');
+
+      if (!unlocked) {
+        lockedView.classList.remove('hidden');
+        unlockedView.classList.add('hidden');
+        const doneP1 = Object.keys(state.p1Answers).length;
+        document.getElementById('rank-lock-bar').style.width = `${(doneP1 / PART1_QUESTIONS.length) * 100}%`;
+        document.getElementById('rank-lock-progress').textContent = `${doneP1} / 20 題`;
+        return;
+      }
+
+      lockedView.classList.add('hidden');
+      unlockedView.classList.remove('hidden');
+
+      const { p1Score, p2Score, totalScore } = getScores();
+      const answeredTotal = Object.keys(state.p1Answers).length + Object.keys(state.p2Answers).length;
+      const accuracy = answeredTotal > 0 ? Math.round((totalScore / answeredTotal) * 100) : 0;
+      const wrongCount = answeredTotal - totalScore;
+
+      document.getElementById('rep-p1').textContent = p1Score;
+      document.getElementById('rep-p2').textContent = p2Score;
+      document.getElementById('rep-total').textContent = totalScore;
+      document.getElementById('report-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('wrong-count-badge').textContent = wrongCount;
+
+      let title = '🌱 細心閱讀新星';
+      let comment = '已完成練習！建議點擊下方「檢視錯題回顧」，溫習文章細節與寫作手法，再次挑戰高分！';
+      if (totalScore >= 27) {
+        title = '🏛️ 舊城文學大師';
+        comment = '表現卓越！你對三篇篇章的內容、修辭、寫作手法與作者情懷均掌握得非常透徹！';
+      } else if (totalScore >= 22) {
+        title = '✒️ 中西區探索達人';
+        comment = '成績優異！你能準確理解文章脈絡與文學鑑賞要點，繼續保持這份閱讀敏銳度！';
+      } else if (totalScore >= 16) {
+        title = '🚶 社區文化觀察家';
+        comment = '表現良好！對舊城故事已有穩固理解，細讀進階題詳解將令你更上一層樓。';
+      }
+
+      document.getElementById('report-rank-title').textContent = title;
+      document.getElementById('report-comment').textContent = comment;
+      document.getElementById('rank-encourage-p2').classList.toggle('hidden', isPart2Completed());
+
+      const nameInput = document.getElementById('rank-name-input');
+      if (state.studentName && !nameInput.value) {
+        nameInput.value = state.studentName;
+      }
+
+      // 排序所有紀錄：總分由高至低；同分則較早提交者在前
+      const sorted = [...leaderboardRecords].sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return (a.updatedAt || 0) - (b.updatedAt || 0);
+      });
+
+      const top5 = sorted.slice(0, 5);
+      const uid = getCurrentUserId();
+      const listEl = document.getElementById('leaderboard-list');
+      const outsideEl = document.getElementById('my-outside-rank');
+
+      if (top5.length === 0) {
+        listEl.innerHTML = `
+          <div class="theme-subtle border rounded-xl p-6 text-center space-y-1.5">
+            <div class="text-3xl">🌟</div>
+            <p class="font-serif font-bold text-base">目前尚無同學上榜</p>
+            <p class="text-xs theme-text-muted">立即在上方輸入班別及姓名，成為第一位登上龍虎榜的同學！</p>
+          </div>
+        `;
+        outsideEl.classList.add('hidden');
+        return;
+      }
+
+      const rankBadges = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+      const rankBorders = [
+        'border-[#C49A45] bg-[#C49A45]/10',
+        'border-slate-400/60 bg-slate-400/5',
+        'border-amber-700/50 bg-amber-700/5',
+        '',
+        ''
+      ];
+
+      listEl.innerHTML = top5.map((rec, i) => {
+        const isMe = rec.id === uid;
+        const meHighlight = isMe ? 'ring-2 ring-[#2C4A52] dark:ring-[#8CD1DF]' : '';
+        const borderCls = rankBorders[i] || 'theme-subtle';
+        return `
+          <div class="rounded-xl p-3.5 border flex items-center justify-between gap-3 ${borderCls} ${meHighlight}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="text-2xl shrink-0 leading-none">${rankBadges[i]}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base flex items-center gap-1.5 truncate">
+                  <span class="truncate">${escapeHTML(rec.name)}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] bg-[#2C4A52] text-white shrink-0">你</span>' : ''}
+                </div>
+                <div class="text-[11px] theme-text-muted mt-0.5">
+                  基礎 ${rec.p1Score}/20・進階 ${rec.p2Score}/10
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm sm:text-base font-bold text-[#A64B38] dark:text-[#E88A73]">
+                答對 ${rec.totalScore} / 30 題
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 檢查本人是否在 Top 5 以外
+      const myIndex = sorted.findIndex(r => r.id === uid);
+      if (myIndex >= 5) {
+        const me = sorted[myIndex];
+        outsideEl.classList.remove('hidden');
+        outsideEl.textContent = `你的目前成績：第 ${myIndex + 1} 名｜答對 ${me.totalScore} / 30 題（繼續加油，挑戰前五名！）`;
+      } else {
+        outsideEl.classList.add('hidden');
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -------------------------------------------------------------------------
+    // 錯題回顧彈窗
+    // -------------------------------------------------------------------------
+    function openWrongModal() {
+      const body = document.getElementById('wrong-list-body');
+      const wrongs = [];
+
+      PART1_QUESTIONS.forEach((q, i) => {
+        const ans = state.p1Answers[i];
+        if (ans !== undefined && ans !== q.ans) {
+          wrongs.push({ part: '第一部分', num: i + 1, q, userAns: ans });
+        }
+      });
+      PART2_QUESTIONS.forEach((q, i) => {
+        const ans = state.p2Answers[i];
+        if (ans !== undefined && ans !== q.ans) {
+          wrongs.push({ part: '第二部分', num: i + 1, q, userAns: ans });
+        }
+      });
+
+      if (wrongs.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-8 space-y-2">
+            <div class="text-4xl">🌟</div>
+            <p class="font-serif font-bold text-lg">太厲害了！已作答的題目全部答對，沒有任何錯題！</p>
+          </div>
+        `;
+      } else {
+        body.innerHTML = wrongs.map(item => `
+          <div class="theme-subtle border rounded-xl p-4 space-y-2 text-sm">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#A64B38] dark:text-[#E88A73]">${item.part}・第 ${item.num} 題</span>
+              <span class="theme-text-muted">${item.q.source}</span>
+            </div>
+            <p class="font-serif font-bold leading-relaxed">${item.q.q}</p>
+            <div class="text-xs space-y-1 pt-1">
+              <p class="text-[#A64B38] dark:text-[#F09A86]">你的答案：${LETTERS[item.userAns]}. ${item.q.options[item.userAns]}</p>
+              <p class="text-emerald-700 dark:text-emerald-300 font-semibold">正確答案：${LETTERS[item.q.ans]}. ${item.q.options[item.q.ans]}</p>
+            </div>
+            <p class="text-xs theme-text-secondary pt-1.5 border-t leading-relaxed" style="border-color: var(--border-color);">
+              <strong>解析：</strong>${item.q.exp}
+            </p>
+          </div>
+        `).join('');
+      }
+
+      const modal = document.getElementById('modal-wrong');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 6. 事件綁定與初始化
+    // =========================================================================
+    function bindEvents() {
+      // 底部導覽
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 篇章切換
+      document.querySelectorAll('.article-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.activeArticle = Number(pill.dataset.article);
+          renderArticle();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // 字體按鈕（工具列 & 頂部循環按鈕）
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fontSize = btn.dataset.font;
+          applyThemeAndFont();
+        });
+      });
+      document.getElementById('btn-font-cycle').addEventListener('click', () => {
+        const nextIdx = (FONT_ORDER.indexOf(state.fontSize) + 1) % FONT_ORDER.length;
+        state.fontSize = FONT_ORDER[nextIdx];
+        applyThemeAndFont();
+      });
+
+      // 護眼模式
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyThemeAndFont();
+        switchTab(state.activeTab);
+      });
+
+      // 標記已讀 & 下一篇
+      document.getElementById('btn-mark-read').addEventListener('click', () => {
+        const idx = state.activeArticle;
+        state.readArticles[idx] = !state.readArticles[idx];
+        renderArticle();
+      });
+      document.getElementById('btn-next-action').addEventListener('click', () => {
+        state.readArticles[state.activeArticle] = true;
+        if (state.activeArticle < ARTICLES.length - 1) {
+          state.activeArticle++;
+          renderArticle();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          switchTab('part1');
+        }
+      });
+
+      // 第一部分操作
+      document.getElementById('p1-prev').addEventListener('click', () => {
+        if (state.p1Index > 0) { state.p1Index--; renderPart1(); }
+      });
+      document.getElementById('p1-next').addEventListener('click', () => {
+        if (state.p1Index < PART1_QUESTIONS.length - 1) { state.p1Index++; renderPart1(); }
+      });
+      document.getElementById('btn-go-part2').addEventListener('click', () => switchTab('part2'));
+      document.getElementById('btn-p1-go-rank').addEventListener('click', () => switchTab('rank'));
+      document.getElementById('btn-p1-wrong-modal').addEventListener('click', openWrongModal);
+
+      // 第二部分操作
+      document.getElementById('btn-back-to-p1').addEventListener('click', () => switchTab('part1'));
+      document.getElementById('p2-prev').addEventListener('click', () => {
+        if (state.p2Index > 0) { state.p2Index--; renderPart2(); }
+      });
+      document.getElementById('p2-next').addEventListener('click', () => {
+        if (state.p2Index < PART2_QUESTIONS.length - 1) { state.p2Index++; renderPart2(); }
+      });
+      document.getElementById('btn-p2-view-rank').addEventListener('click', () => switchTab('rank'));
+
+      // 排名榜操作
+      document.getElementById('btn-rank-go-p1').addEventListener('click', () => switchTab('part1'));
+      document.getElementById('btn-rank-go-p2').addEventListener('click', () => switchTab('part2'));
+      document.getElementById('btn-submit-score').addEventListener('click', () => {
+        const val = document.getElementById('rank-name-input').value;
+        submitScoreToLeaderboard(val, false);
+      });
+      document.getElementById('btn-review-wrong').addEventListener('click', openWrongModal);
+      document.getElementById('btn-retry-all').addEventListener('click', () => {
+        document.getElementById('modal-reset').classList.remove('hidden');
+        document.getElementById('modal-reset').classList.add('flex');
+      });
+
+      // 姓名設定彈窗
+      const nameModal = document.getElementById('modal-name');
+      document.getElementById('btn-open-name').addEventListener('click', () => {
+        document.getElementById('modal-name-input').value = state.studentName || '';
+        nameModal.classList.remove('hidden');
+        nameModal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-name').addEventListener('click', () => {
+        nameModal.classList.add('hidden');
+        nameModal.classList.remove('flex');
+      });
+      document.getElementById('btn-save-name').addEventListener('click', () => {
+        const val = document.getElementById('modal-name-input').value.trim();
+        state.studentName = val;
+        updateHeaderName();
+        nameModal.classList.add('hidden');
+        nameModal.classList.remove('flex');
+        if (val) {
+          showToast(`已設定姓名：${val}`);
+          if (isPart1Completed()) submitScoreToLeaderboard(val, true);
+        }
+      });
+
+      // 錯題彈窗關閉
+      document.getElementById('btn-close-wrong').addEventListener('click', () => {
+        const m = document.getElementById('modal-wrong');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      // 重置個人進度彈窗（不刪除雲端排行榜）
+      const resetModal = document.getElementById('modal-reset');
+      document.getElementById('btn-open-reset').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.readArticles = {};
+        state.p1Answers = {};
+        state.p1Index = 0;
+        state.p2Answers = {};
+        state.p2Index = 0;
+        state.hasAutoJumpedToRank = false;
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('已重置個人作答進度');
+        switchTab('part1');
+      });
+
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', () => {
+      applyThemeAndFont();
+      updateHeaderName();
+      bindEvents();
+      switchTab('read');
+      initCloudLeaderboard();
+    });
+  </script>
+</body>
+</html>
